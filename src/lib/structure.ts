@@ -2,6 +2,7 @@
  * 本のフォルダ（<本の置き場>/<folder>/structure/<版>/）を読む。
  *
  * 形式は Tyggja の structure と同じで、正本は Hefti（@yanqirenshi/hefti）の JSON Schema にある。
+ * 型も、Hefti のもの（スキーマから作られている）を使う。
  * 読むときの決まり:
  *   - 知らないプロパティは無視する（Melta が、要素に origin や note を足すため）
  *   - ID は名前で、位置を表す番号ではない。並び順は、配列の順で決まる
@@ -10,48 +11,26 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import type {
+  Sentence,
+  StructureIndex as HeftiIndex,
+  StructurePart,
+  TocNode,
+} from "@yanqirenshi/hefti";
 
-export type TocNode = {
-  id: string;
-  level: number;
-  title: string;
-  file: string;
-  children: TocNode[];
-};
+export type {
+  BodyNode,
+  Sentence,
+  StructurePart,
+  TocNode,
+} from "@yanqirenshi/hefti";
 
-export type StructureIndex = {
-  version: number;
-  title: string;
-  files: { file: string; id: string | null; chars: number; json_chars: number }[];
-  toc: TocNode[];
-  /** Melta が作った版にだけある */
+/**
+ * 版の index.json。
+ * edition は、Melta が作った版にだけある。Hefti の形式には無いので、ここで足す。
+ */
+export type StructureIndex = HeftiIndex & {
   edition?: { name: string; base: string; editor: string; created_at: string };
-};
-
-export type Sentence = { id: string; text: string };
-
-export type StructureNode =
-  | { type: "section"; id: string; level: number; title: string; children: StructureNode[] }
-  | { type: "section_ref"; id: string; level: number; title: string; file: string }
-  | { type: "paragraph"; id: string; sentences: Sentence[] }
-  | { type: "list"; id: string; items: { id: string; sentences: Sentence[] }[] }
-  | { type: "figure"; id: string; src: string; text: string[] | string }
-  | { type: "caption"; id: string; text: string }
-  | {
-      type: "table";
-      id: string;
-      n_row: number;
-      n_col: number;
-      cells: { row: number; col: number; row_span: number; col_span: number; text: string }[];
-    };
-
-export type StructurePart = {
-  version: number;
-  file: string;
-  /** 最初の見出しより前の本文（front）は null */
-  id: string | null;
-  ancestors: { id: string; level: number; title: string }[];
-  body: StructureNode[];
 };
 
 /** 原本の版の名前。Tyggja などの取り込み元の道具が作る */
