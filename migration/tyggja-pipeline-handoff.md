@@ -189,7 +189,8 @@ Tyggja の `schema/` は、いまは Hefti のコピーです。
 
 2 つは互いを参照しないので、ファイルをコピーするだけで使えます（Melta は、コピーしてバイナリに埋め込んでいます）。
 すべてのプロパティに、日本語の説明が付いています。
-形式の説明は、`C:\Users\yanqi\prj\Tyggja\README.md` の「structure/ の形式」にあります。
+形式の説明は、Hefti の README（https://github.com/yanqirenshi/Hefti ）の「形式」の節にあります。
+Tyggja の README の「structure/ の形式」には、Tyggja がどう作るか（ファイルの分け方、読み込みと検査など）だけが残っています。
 
 スキーマでは確かめられない約束があります。
 
@@ -362,7 +363,7 @@ Bokasafn で同じ問いが出たときのために、理由を残します。
 
 | 知りたいこと | 場所 |
 |---|---|
-| 原本の形式の説明 | `C:\Users\yanqi\prj\Tyggja\README.md` の「structure/ の形式」 |
+| 原本の形式の説明 | Hefti の README（https://github.com/yanqirenshi/Hefti ）の「形式」の節 |
 | 原本の形式の定義（正本） | Hefti（https://github.com/yanqirenshi/Hefti 、`@yanqirenshi/hefti`）。Tyggja の `schema/` は、そのコピー |
 | 構造化の決まり（見出しのレベル、ページまたぎ、センテンスの分割） | `C:\Users\yanqi\prj\Tyggja\README.md` の「structure が決めていること」 |
 | 構造化の実装 | `C:\Users\yanqi\prj\Tyggja\src\tyggja\structure.py` |
@@ -400,7 +401,11 @@ Bokasafn の設計のセッションで決めたことです。
    目次も、Frasoga の `StructureToc` を使います。機能は Bokasafn のいまの目次（全セクションを階層で出し、リンクで移動する）に合わせ、コンポーネントは Frasoga が持ちます。
    Bokasafn の側は、薄い包み（`src/components/reader/`）だけを持ちます。色とフォントは、`--frasoga-*` の変数で合わせます。
    版は、`~0.2.0` で固定しています（0.x のあいだは、クラス名と DOM の構造が変わりうるため）。
-   URL・レイアウト（見開き、パンくず、前後のページ）・縦横の切り替えの保存は、置き換えた後も Bokasafn が持ちます。
+   URL・縦横の切り替えの保存は、置き換えた後も Bokasafn が持ちます。
+   本文のページは、2026-11-28 に、見開きの本の形をやめて、Frasoga の `StructureBook`（目次と本文を並べた画面全体）にしました。
+   パンくずと、下の前後のページのリンクは、無くしました（前後へは、目次か、端の文での ←→ で移ります）。
+   Bokasafn が足しているのは、上の帯（本棚への戻り、書名、縦横の切り替え）だけです。
+   扉のページ（題・著者・目次）は、見開きのままです。
 5. **ユーザー（user）を持つ。**
    将来、複数の人での利用と、ネットへの公開を想定しています。
    いまは既定のユーザーが 1 人だけで、ログインはありません。

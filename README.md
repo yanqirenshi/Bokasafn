@@ -8,7 +8,7 @@
 - 本文は、一文ずつ読み進められます（←→ のキーか、文のクリックで移動します）。
 - 本文は横書きと縦書きを切り替えられます。縦書きでは、← が次の文です。
 - 本文は、段落のほかに、箇条書き・図・表を表示できます。
-- 本文と目次は、Frasoga の表示コンポーネント（`@yanqirenshi/frasoga`）で描いています。
+- 本文と目次は、Frasoga の表示コンポーネント（`@yanqirenshi/frasoga`）で描いています。本文の画面は、画面いっぱいに目次と本文を並べます。
 - Next.js (App Router) と SQLite (better-sqlite3) で作っています。本の内容は、本のフォルダの JSON で持ちます。
 
 ## 使い方
@@ -152,11 +152,11 @@ ctext.org はサイトのスクレイピングを利用規約で禁止してお�
 - `src/lib/structure.ts` — 本のフォルダ（`structure/<版>/`）を読む関数
 - `src/lib/books.ts` — 画面から使うデータ取得関数（冊子は SQLite、目次と本文は本のフォルダから読む）
 - `src/lib/reader.ts` — 本のフォルダの JSON を、Frasoga に渡す形にする関数
-- `src/components/reader/` — Frasoga の表示コンポーネントの包み（本文 `BookReader`、目次 `BookToc`、リンク、色の割り当て）
+- `src/components/reader/` — Frasoga の表示コンポーネントの包み（本文の画面 `BookReader`、扉のページの目次 `BookToc`、リンク、色の割り当て）
 - `src/app/page.tsx` — 本棚（SVG。ズーム・パンでき、本を選ぶと右端のインスペクターに情報を出す）
 - `src/components/library/` — SVG の本棚・ズーム処理・インスペクター
-- `src/app/books/[slug]/page.tsx` — 本の扉と目次
-- `src/app/books/[slug]/[sectionId]/page.tsx` — 本文
+- `src/app/books/[slug]/page.tsx` — 本の扉と目次（見開きの本の形）
+- `src/app/books/[slug]/[sectionId]/page.tsx` — 本文（目次と本文を並べた画面）
 
 ## hub/ — 設計ドキュメントサイト (iHub)
 
