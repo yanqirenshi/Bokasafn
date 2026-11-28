@@ -2,7 +2,7 @@
  * 本の原本（<本のフォルダ>/structure/original/）を書く。
  *
  * 形式は Tyggja の structure/original/（index.json とセクション単位のファイル）と同じ。
- * 形式の正本は、Hefti（@yanqirenshi/hefti）の JSON Schema。
+ * 形式の正本は、Hefti（@yanqirenshi/hefti）の JSON Schema。型も、Hefti のものを使う。
  *
  * スキャンした本を前提にした項目には、次の値を入れる。
  *   - ページ        : 取り込んだ 1 つのセクション（篇）を、1 ページとして扱う（p001_1 …）
@@ -12,6 +12,16 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import type {
+  Ancestor,
+  FileEntry,
+  PageInfo,
+  Section,
+  SectionPart,
+  SectionRef,
+  StructureIndex,
+  TocNode,
+} from "@yanqirenshi/hefti";
 
 /** 1 ファイルの上限（JSON の文字数）。超えるセクションは、子のセクションごとに分ける */
 const SPLIT_CHARS = 12000;
@@ -28,21 +38,6 @@ export type WriteResult = {
   /** 上限を超えたファイルの数（子のセクションが無く、分けられないもの） */
   oversized: number;
 };
-
-type Sentence = { id: string; text: string };
-type Paragraph = { type: "paragraph"; id: string; source: string[]; sentences: Sentence[] };
-type SectionNode = {
-  type: "section";
-  id: string;
-  level: number;
-  title: string;
-  source: string[];
-  children: (Paragraph | SectionNode | SectionRef)[];
-};
-type SectionRef = { type: "section_ref"; id: string; level: number; title: string; file: string };
-type Ancestor = { id: string; level: number; title: string };
-type TocNode = { id: string; level: number; title: string; file: string; children: TocNode[] };
-type FileEntry = { file: string; id: string; chars: number; json_chars: number };
 
 /**
  * 本文を段落に分ける。空行と改行は、どちらも段落の区切りとして扱う。
@@ -64,7 +59,7 @@ function sentencesOf(paragraph: string): string[] {
   return parts && parts.join("") === paragraph ? parts : [paragraph];
 }
 
-function charsOf(node: SectionNode): number {
+function charsOf(node: Section): number {
   let n = 0;
   for (const c of node.children) {
     if (c.type === "paragraph") n += c.sentences.reduce((a, s) => a + s.text.length, 0);
@@ -89,15 +84,15 @@ export function writeOriginal(
   fs.mkdirSync(dir, { recursive: true });
 
   // 1. 本の全体を、1 本の木にする
-  const pages: { id: string; status: "ok"; decorations: never[] }[] = [];
+  const pages: PageInfo[] = [];
   let sectionCount = 0;
   let paragraphCount = 0;
   let sentenceCount = 0;
-  const build = (src: SourceSection, id: string, level: number): SectionNode => {
+  const build = (src: SourceSection, id: string, level: number): Section => {
     sectionCount++;
     const pageId = `p${String(pages.length + 1).padStart(3, "0")}_1`;
     pages.push({ id: pageId, status: "ok", decorations: [] });
-    const children: SectionNode["children"] = [];
+    const children: Section["children"] = [];
     paragraphsOf(src.body).forEach((text, i) => {
       const pid = `p${++paragraphCount}`;
       const sentences = sentencesOf(text).map((t, j) => ({ id: `${pid}.${j + 1}`, text: t }));
@@ -113,15 +108,17 @@ export function writeOriginal(
 
   // 2. ファイルに分けて書く。上限を超えるセクションは、子のセクションを別のファイルに出す
   const files: FileEntry[] = [];
-  const serialize = (file: string, node: SectionNode, ancestors: Ancestor[]) =>
-    JSON.stringify({ version: 2, file, id: node.id, ancestors, body: [node] }, null, 2) + "\n";
+  const serialize = (file: string, node: Section, ancestors: Ancestor[]) => {
+    const part: SectionPart = { version: 2, file, id: node.id, ancestors, body: [node] };
+    return JSON.stringify(part, null, 2) + "\n";
+  };
 
-  const emit = (node: SectionNode, ancestors: Ancestor[]): TocNode => {
+  const emit = (node: Section, ancestors: Ancestor[]): TocNode => {
     const file = `${String(files.length + 1).padStart(3, "0")}_${node.id}.json`;
     const entry: FileEntry = { file, id: node.id, chars: 0, json_chars: 0 };
     files.push(entry);
 
-    const tocInline = (n: SectionNode): TocNode => ({
+    const tocInline = (n: Section): TocNode => ({
       id: n.id,
       level: n.level,
       title: n.title,
@@ -164,7 +161,7 @@ export function writeOriginal(
   const sourceText = JSON.stringify(book.source, null, 1) + "\n";
   fs.writeFileSync(path.join(bookDir, SOURCE_FILE), sourceText);
   const sha256 = crypto.createHash("sha256").update(sourceText).digest("hex");
-  const index = {
+  const index: StructureIndex = {
     version: 2,
     title: book.title,
     source: { book: SOURCE_FILE, sha256 },
