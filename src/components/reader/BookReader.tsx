@@ -1,8 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { lineIndexOf, StructurePart, type Part, type WritingMode } from "@yanqirenshi/frasoga";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  lineIndexOf,
+  StructureBook,
+  type BodyNode,
+  type BookIndex,
+  type Part,
+  type WritingMode,
+} from "@yanqirenshi/frasoga";
 import "@yanqirenshi/frasoga/style.css";
 import { hrefForBook, ReaderLink, SECTION_EVENT } from "./links";
 import styles from "./reader.module.css";
@@ -44,17 +52,39 @@ function figureUrl(slug: string, src: string): string {
   return `/books/${slug}/figures/${rest}`;
 }
 
+/** ページの中のセクションと、その見出しの位置（何番目の文か）。位置の順に並べる */
+function sectionLines(part: Part): { id: string; line: number }[] {
+  const ids: string[] = [];
+  const walk = (nodes: BodyNode[]) => {
+    for (const node of nodes) {
+      if (node.type !== "section") continue;
+      ids.push(node.id);
+      walk(node.children);
+    }
+  };
+  walk(part.body);
+  return ids
+    .map((id) => ({ id, line: lineIndexOf(part, id) }))
+    .filter((s) => s.line >= 0)
+    .sort((a, b) => a.line - b.line);
+}
+
 /**
- * 本文の 1 ページ。Frasoga の表示コンポーネントで、一文ずつ読み進める。
- * 横書き・縦書きを切り替えられる。最後の文の次は次のページへ、最初の文の前は前のページへ移る。
+ * 本文の画面。画面いっぱいに、Frasoga の目次と本文を並べる。
+ * 上の帯に、本棚への戻り、書名、横書き・縦書きの切り替えを置く。
+ * 最後の文の次は次のページへ、最初の文の前は前のページへ移る。
  */
 export function BookReader({
   slug,
+  title,
+  index,
   part,
   prevHref,
   nextHref,
 }: {
   slug: string;
+  title: string;
+  index: BookIndex;
   part: Part;
   prevHref?: string;
   nextHref?: string;
@@ -84,28 +114,43 @@ export function BookReader({
     };
   }, [part]);
 
+  // 目次の現在地は、読んでいる文のあるセクションに合わせる
+  const sections = useMemo(() => sectionLines(part), [part]);
+  const sectionId = sections.findLast((s) => s.line <= current)?.id;
+
   return (
-    <>
-      <div className={styles.switch} role="group" aria-label="文字の向き">
-        <button
-          type="button"
-          aria-pressed={writing === "horizontal"}
-          onClick={() => saveWriting("horizontal")}
-        >
-          横書き
-        </button>
-        <button
-          type="button"
-          aria-pressed={writing === "vertical"}
-          onClick={() => saveWriting("vertical")}
-        >
-          縦書き
-        </button>
-      </div>
-      <div className={`${styles.frasoga} ${writing === "vertical" ? styles.vertical : styles.horizontal}`}>
-        <StructurePart
+    <div className={styles.screen}>
+      <header className={styles.strip}>
+        <Link href="/" className={styles.back}>
+          ← 本棚
+        </Link>
+        <h1 className={styles.title}>
+          <Link href={`/books/${slug}`}>{title}</Link>
+        </h1>
+        <div className={styles.switch} role="group" aria-label="文字の向き">
+          <button
+            type="button"
+            aria-pressed={writing === "horizontal"}
+            onClick={() => saveWriting("horizontal")}
+          >
+            横書き
+          </button>
+          <button
+            type="button"
+            aria-pressed={writing === "vertical"}
+            onClick={() => saveWriting("vertical")}
+          >
+            縦書き
+          </button>
+        </div>
+      </header>
+      <div className={`${styles.frasoga} ${styles.book}`}>
+        <StructureBook
+          index={index}
           part={part}
-          bar={false}
+          file={part.file}
+          sectionId={sectionId}
+          tocEntries="sections"
           writingMode={writing}
           current={current}
           onCurrentChange={setCurrent}
@@ -114,8 +159,9 @@ export function BookReader({
           linkComponent={ReaderLink}
           onPastEnd={() => nextHref && router.push(nextHref)}
           onPastStart={() => prevHref && router.push(prevHref)}
+          labels={{ toc: "目次", front: "冒頭" }}
         />
       </div>
-    </>
+    </div>
   );
 }

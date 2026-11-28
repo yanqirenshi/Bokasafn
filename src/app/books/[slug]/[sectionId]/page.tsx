@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { OpenBook } from "@/components/OpenBook";
 import { BookReader } from "@/components/reader/BookReader";
-import { BookToc } from "@/components/reader/BookToc";
-import { getBook, getContents, getPage, getReaderIndex, hrefOf } from "@/lib/books";
+import { getBook, getContents, getPage, getReaderIndex } from "@/lib/books";
 import { toReaderPart } from "@/lib/reader";
-import styles from "../../book.module.css";
 
 type Props = PageProps<"/books/[slug]/[sectionId]">;
 
@@ -37,60 +33,20 @@ export default async function SectionPage({ params }: Props) {
   if (!found) notFound();
   const { book, contents, index, part, pageId } = found;
 
-  const entryOf = (id: string) => contents.toc.find((e) => e.id === id);
-  const titleOfPage = (id: string) =>
-    contents.toc.find((e) => e.isPage && e.pageId === id)?.title ?? id;
   const hrefOfPage = (id: string) => `/books/${book.slug}/${encodeURIComponent(id)}`;
   const at = contents.pageIds.indexOf(pageId);
   const prev = at > 0 ? contents.pageIds[at - 1] : undefined;
   const next = at >= 0 ? contents.pageIds[at + 1] : undefined;
 
+  // 画面は、目次と本文を並べた 1 枚。前後のページへは、目次か、端の文での ←→ で移る
   return (
-    <OpenBook
-      color={book.spineColor}
-      left={
-        <details className={styles.tocDetails} open>
-          <summary className={styles.tocSummary}>
-            {/* ページの題（h1）は書名。章の見出しは、本文の中に Frasoga が h2 で出す */}
-            <h1 className={styles.tocBookTitle}>
-              <Link href={`/books/${book.slug}`}>{book.title}</Link>
-            </h1>
-          </summary>
-          <div className={styles.tocScroll}>
-            <BookToc slug={book.slug} index={index} file={part.file} />
-          </div>
-        </details>
-      }
-      right={
-        <article>
-          {part.ancestors.length > 0 && (
-            <p className={styles.breadcrumb}>
-              {part.ancestors.map((a) => {
-                const entry = entryOf(a.id);
-                return entry ? (
-                  <Link key={a.id} href={hrefOf(book.slug, entry)}>
-                    {a.title}
-                  </Link>
-                ) : (
-                  <span key={a.id}>{a.title}</span>
-                );
-              })}
-            </p>
-          )}
-
-          <BookReader
-            slug={book.slug}
-            part={toReaderPart(part)}
-            prevHref={prev && hrefOfPage(prev)}
-            nextHref={next && hrefOfPage(next)}
-          />
-
-          <nav className={styles.pager}>
-            {prev ? <Link href={hrefOfPage(prev)}>← {titleOfPage(prev)}</Link> : <span />}
-            {next && <Link href={hrefOfPage(next)}>{titleOfPage(next)} →</Link>}
-          </nav>
-        </article>
-      }
+    <BookReader
+      slug={book.slug}
+      title={book.title}
+      index={index}
+      part={toReaderPart(part)}
+      prevHref={prev && hrefOfPage(prev)}
+      nextHref={next && hrefOfPage(next)}
     />
   );
 }

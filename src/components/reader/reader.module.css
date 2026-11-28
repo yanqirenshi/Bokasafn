@@ -1,46 +1,77 @@
-/* Frasoga の見た目を、Bokasafn の色とフォントに合わせる。
+/* Frasoga の見た目を、Bokasafn の色とフォントに合わせる。大きさと余白は、Frasoga の既定のまま。
    Frasoga のクラス名は約束の対象外なので、変数（--frasoga-*）だけで合わせる。 */
 .frasoga {
-  --frasoga-bg: transparent;
+  --frasoga-bg: var(--paper);
   --frasoga-text: var(--ink);
   --frasoga-muted: var(--ink-soft);
   --frasoga-highlight: color-mix(in srgb, var(--accent) 16%, transparent);
   --frasoga-accent: var(--accent);
   --frasoga-border: var(--paper-edge);
-  --frasoga-toc-bg: transparent;
+  --frasoga-toc-bg: color-mix(in srgb, var(--paper-edge) 45%, var(--paper));
   --frasoga-hover: color-mix(in srgb, var(--accent) 8%, transparent);
   --frasoga-table-border: var(--ink-soft);
   --frasoga-font-family: var(--serif);
-  --frasoga-font-size: 1.12rem;
-  --frasoga-line-height: 2;
-  --frasoga-content-width: none;
-  --frasoga-padding: 10px;
   --frasoga-link: inherit;
   --frasoga-current: var(--accent);
   --frasoga-current-mark: "▶ ";
 }
 
-/* 本文は、ページの見出しのすぐ下から始める（既定は、画面の 40% の空き） */
-.horizontal {
-  --frasoga-edge-gap: 8px;
+/* 本文の画面。画面いっぱいを使い、上の帯の下に、目次と本文を並べる */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
 }
 
-/* 縦書きは、本文の枠の高さを決める。本文は、この中で横にスクロールする */
-.vertical {
-  --frasoga-edge-gap: 24px;
-  height: 68vh;
-  max-width: 100%;
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 16px;
+  font-size: 0.9rem;
+  background: color-mix(in srgb, var(--paper-edge) 45%, var(--paper));
+  border-bottom: 1px solid var(--paper-edge);
 }
 
+.back {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.back:hover,
+.title a:hover {
+  color: var(--accent);
+}
+
+/* 書名は、長いと 1 行に収めて省く */
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* StructureBook は、親の高さに合わせる */
+.book {
+  flex: 1;
+  min-height: 0;
+}
+
+/* 扉のページの目次（枠なし） */
 .toc {
   --frasoga-toc-line-height: 1.6;
 }
 
 .switch {
   display: flex;
-  justify-content: flex-end;
+  flex: none;
   gap: 4px;
-  margin-bottom: 16px;
 }
 
 .switch button {
