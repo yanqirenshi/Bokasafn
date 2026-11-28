@@ -189,7 +189,8 @@ Tyggja の `schema/` は、いまは Hefti のコピーです。
 
 2 つは互いを参照しないので、ファイルをコピーするだけで使えます（Melta は、コピーしてバイナリに埋め込んでいます）。
 すべてのプロパティに、日本語の説明が付いています。
-形式の説明は、`C:\Users\yanqi\prj\Tyggja\README.md` の「structure/ の形式」にあります。
+形式の説明は、Hefti の README（https://github.com/yanqirenshi/Hefti ）の「形式」の節にあります。
+Tyggja の README の「structure/ の形式」には、Tyggja がどう作るか（ファイルの分け方、読み込みと検査など）だけが残っています。
 
 スキーマでは確かめられない約束があります。
 
@@ -362,7 +363,7 @@ Bokasafn で同じ問いが出たときのために、理由を残します。
 
 | 知りたいこと | 場所 |
 |---|---|
-| 原本の形式の説明 | `C:\Users\yanqi\prj\Tyggja\README.md` の「structure/ の形式」 |
+| 原本の形式の説明 | Hefti の README（https://github.com/yanqirenshi/Hefti ）の「形式」の節 |
 | 原本の形式の定義（正本） | Hefti（https://github.com/yanqirenshi/Hefti 、`@yanqirenshi/hefti`）。Tyggja の `schema/` は、そのコピー |
 | 構造化の決まり（見出しのレベル、ページまたぎ、センテンスの分割） | `C:\Users\yanqi\prj\Tyggja\README.md` の「structure が決めていること」 |
 | 構造化の実装 | `C:\Users\yanqi\prj\Tyggja\src\tyggja\structure.py` |
