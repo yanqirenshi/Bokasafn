@@ -61,6 +61,61 @@
 .book {
   flex: 1;
   min-height: 0;
+  overflow: clip;
+}
+
+.slide {
+  height: 100%;
+}
+
+/* 目次を出すボタン。狭い画面でだけ使う */
+.tocButton {
+  display: none;
+  flex: none;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 2px 10px;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--paper-edge);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tocButton[aria-expanded="true"] {
+  color: var(--paper);
+  background: var(--ink-soft);
+  border-color: var(--ink-soft);
+}
+
+/* 狭い画面では、目次と本文を横に並べると、どちらも窮屈になる。
+   2 つを画面の幅ずつに広げて並べ、ずらして、どちらか一方だけを見せる。
+   Frasoga には、目次の列の幅（--frasoga-toc-width）だけを伝える。 */
+@media (max-width: 640px) {
+  .strip {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .tocButton {
+    display: block;
+  }
+
+  .slide {
+    width: 200%;
+    --frasoga-toc-width: 50%;
+    transform: translateX(-50%);
+  }
+
+  .slide[data-toc="open"] {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .slide {
+    transition: transform 0.2s ease;
+  }
 }
 
 /* 扉のページの目次（枠なし） */
