@@ -11,27 +11,15 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import type {
-  Sentence,
-  StructureIndex as HeftiIndex,
-  StructurePart,
-  TocNode,
-} from "@yanqirenshi/hefti";
+import type { Sentence, StructureIndex, StructurePart, TocNode } from "@yanqirenshi/hefti";
 
 export type {
   BodyNode,
   Sentence,
+  StructureIndex,
   StructurePart,
   TocNode,
 } from "@yanqirenshi/hefti";
-
-/**
- * 版の index.json。
- * edition は、Melta が作った版にだけある。Hefti の形式には無いので、ここで足す。
- */
-export type StructureIndex = HeftiIndex & {
-  edition?: { name: string; base: string; editor: string; created_at: string };
-};
 
 /** 原本の版の名前。Tyggja などの取り込み元の道具が作る */
 export const ORIGINAL_EDITION = "original";
@@ -57,6 +45,21 @@ export function bookDir(folder: string): string {
 }
 
 /**
+ * 版の名前を、Melta の連番（01_… 02_… 100_…）の順に比べる。
+ * 連番は、文字列ではなく数として比べる（文字列だと、100_… が 99_… より前に来る）。
+ * 連番の無い名前は、連番のある名前の後ろに、文字列の順で並べる。
+ */
+export function compareEditions(a: string, b: string): number {
+  const numberOf = (name: string) => {
+    const digits = /^\d+/.exec(name)?.[0];
+    return digits === undefined ? Infinity : Number(digits);
+  };
+  const [na, nb] = [numberOf(a), numberOf(b)];
+  if (na !== nb) return na < nb ? -1 : 1;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/**
  * 本のフォルダにある版の名前の一覧。原本が先頭で、あとは Melta の連番（01_… 02_…）の順。
  * index.json の無いフォルダは、版として数えない。
  */
@@ -67,7 +70,7 @@ export function listEditions(folder: string): string[] {
     .readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory() && fs.existsSync(path.join(dir, e.name, "index.json")))
     .map((e) => e.name);
-  const editions = names.filter((n) => n !== ORIGINAL_EDITION).sort();
+  const editions = names.filter((n) => n !== ORIGINAL_EDITION).sort(compareEditions);
   return names.includes(ORIGINAL_EDITION) ? [ORIGINAL_EDITION, ...editions] : editions;
 }
 

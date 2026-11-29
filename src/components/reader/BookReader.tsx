@@ -31,9 +31,7 @@ function subscribe(onChange: () => void) {
 
 function readWriting(): WritingMode {
   try {
-    return localStorage.getItem(STORAGE_KEY) === "vertical"
-      ? "vertical"
-      : "horizontal";
+    return localStorage.getItem(STORAGE_KEY) === "vertical" ? "vertical" : "horizontal";
   } catch {
     return "horizontal";
   }
@@ -50,11 +48,7 @@ function saveWriting(w: WritingMode) {
 function figureUrl(slug: string, src: string): string {
   const prefix = "figures/";
   if (!src.startsWith(prefix)) return "";
-  const rest = src
-    .slice(prefix.length)
-    .split("/")
-    .map(encodeURIComponent)
-    .join("/");
+  const rest = src.slice(prefix.length).split("/").map(encodeURIComponent).join("/");
   return `/books/${slug}/figures/${rest}`;
 }
 
@@ -96,11 +90,7 @@ export function BookReader({
   nextHref?: string;
 }) {
   const router = useRouter();
-  const writing = useSyncExternalStore(
-    subscribe,
-    readWriting,
-    () => "horizontal" as WritingMode,
-  );
+  const writing = useSyncExternalStore(subscribe, readWriting, () => "horizontal" as WritingMode);
   // 強調中の文の位置。#セクションID で開いたときは、そのセクションの見出しに合わせる
   const [current, setCurrent] = useState(0);
   // 狭い画面で、目次を出しているか（広い画面では、目次はいつも出ている）
@@ -109,10 +99,8 @@ export function BookReader({
   useEffect(() => {
     const toSection = (id: string | null) =>
       setCurrent(id ? Math.max(lineIndexOf(part, id), 0) : 0);
-    const fromHash = () =>
-      toSection(decodeURIComponent(location.hash.slice(1)) || null);
-    const fromEvent = (event: Event) =>
-      toSection((event as CustomEvent<string | null>).detail);
+    const fromHash = () => toSection(decodeURIComponent(location.hash.slice(1)) || null);
+    const fromEvent = (event: Event) => toSection((event as CustomEvent<string | null>).detail);
 
     // 開いた直後は、URL の #セクションID に合わせる（無ければ先頭のまま）
     // requestAnimationFrame は、タブが隠れていると動かないので、タイマーで行う
@@ -172,8 +160,7 @@ export function BookReader({
           className={`${styles.frasoga} ${styles.slide}`}
           data-toc={tocOpen ? "open" : "closed"}
           onClick={(event) => {
-            if (tocOpen && (event.target as Element).closest("a"))
-              setTocOpen(false);
+            if (tocOpen && (event.target as Element).closest("a")) setTocOpen(false);
           }}
         >
           <StructureBook
