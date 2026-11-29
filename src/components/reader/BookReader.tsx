@@ -31,7 +31,9 @@ function subscribe(onChange: () => void) {
 
 function readWriting(): WritingMode {
   try {
-    return localStorage.getItem(STORAGE_KEY) === "vertical" ? "vertical" : "horizontal";
+    return localStorage.getItem(STORAGE_KEY) === "vertical"
+      ? "vertical"
+      : "horizontal";
   } catch {
     return "horizontal";
   }
@@ -48,7 +50,11 @@ function saveWriting(w: WritingMode) {
 function figureUrl(slug: string, src: string): string {
   const prefix = "figures/";
   if (!src.startsWith(prefix)) return "";
-  const rest = src.slice(prefix.length).split("/").map(encodeURIComponent).join("/");
+  const rest = src
+    .slice(prefix.length)
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
   return `/books/${slug}/figures/${rest}`;
 }
 
@@ -90,15 +96,23 @@ export function BookReader({
   nextHref?: string;
 }) {
   const router = useRouter();
-  const writing = useSyncExternalStore(subscribe, readWriting, () => "horizontal" as WritingMode);
+  const writing = useSyncExternalStore(
+    subscribe,
+    readWriting,
+    () => "horizontal" as WritingMode,
+  );
   // 強調中の文の位置。#セクションID で開いたときは、そのセクションの見出しに合わせる
   const [current, setCurrent] = useState(0);
+  // 狭い画面で、目次を出しているか（広い画面では、目次はいつも出ている）
+  const [tocOpen, setTocOpen] = useState(false);
 
   useEffect(() => {
     const toSection = (id: string | null) =>
       setCurrent(id ? Math.max(lineIndexOf(part, id), 0) : 0);
-    const fromHash = () => toSection(decodeURIComponent(location.hash.slice(1)) || null);
-    const fromEvent = (event: Event) => toSection((event as CustomEvent<string | null>).detail);
+    const fromHash = () =>
+      toSection(decodeURIComponent(location.hash.slice(1)) || null);
+    const fromEvent = (event: Event) =>
+      toSection((event as CustomEvent<string | null>).detail);
 
     // 開いた直後は、URL の #セクションID に合わせる（無ければ先頭のまま）
     // requestAnimationFrame は、タブが隠れていると動かないので、タイマーで行う
@@ -127,6 +141,14 @@ export function BookReader({
         <h1 className={styles.title}>
           <Link href={`/books/${slug}`}>{title}</Link>
         </h1>
+        <button
+          type="button"
+          className={styles.tocButton}
+          aria-expanded={tocOpen}
+          onClick={() => setTocOpen((open) => !open)}
+        >
+          目次
+        </button>
         <div className={styles.switch} role="group" aria-label="文字の向き">
           <button
             type="button"
@@ -144,23 +166,33 @@ export function BookReader({
           </button>
         </div>
       </header>
-      <div className={`${styles.frasoga} ${styles.book}`}>
-        <StructureBook
-          index={index}
-          part={part}
-          file={part.file}
-          sectionId={sectionId}
-          tocEntries="sections"
-          writingMode={writing}
-          current={current}
-          onCurrentChange={setCurrent}
-          figureSrc={(src) => figureUrl(slug, src)}
-          hrefFor={hrefForBook(slug)}
-          linkComponent={ReaderLink}
-          onPastEnd={() => nextHref && router.push(nextHref)}
-          onPastStart={() => prevHref && router.push(prevHref)}
-          labels={{ toc: "目次", front: "冒頭" }}
-        />
+      {/* 狭い画面では、目次と本文のどちらかを、幅いっぱいに出す。目次の項目を押したら、本文に戻す */}
+      <div className={styles.book}>
+        <div
+          className={`${styles.frasoga} ${styles.slide}`}
+          data-toc={tocOpen ? "open" : "closed"}
+          onClick={(event) => {
+            if (tocOpen && (event.target as Element).closest("a"))
+              setTocOpen(false);
+          }}
+        >
+          <StructureBook
+            index={index}
+            part={part}
+            file={part.file}
+            sectionId={sectionId}
+            tocEntries="sections"
+            writingMode={writing}
+            current={current}
+            onCurrentChange={setCurrent}
+            figureSrc={(src) => figureUrl(slug, src)}
+            hrefFor={hrefForBook(slug)}
+            linkComponent={ReaderLink}
+            onPastEnd={() => nextHref && router.push(nextHref)}
+            onPastStart={() => prevHref && router.push(prevHref)}
+            labels={{ toc: "目次", front: "冒頭" }}
+          />
+        </div>
       </div>
     </div>
   );
