@@ -11,27 +11,15 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import type {
-  Sentence,
-  StructureIndex as HeftiIndex,
-  StructurePart,
-  TocNode,
-} from "@yanqirenshi/hefti";
+import type { Sentence, StructureIndex, StructurePart, TocNode } from "@yanqirenshi/hefti";
 
 export type {
   BodyNode,
   Sentence,
+  StructureIndex,
   StructurePart,
   TocNode,
 } from "@yanqirenshi/hefti";
-
-/**
- * 版の index.json。
- * edition は、Melta が作った版にだけある。Hefti の形式には無いので、ここで足す。
- */
-export type StructureIndex = HeftiIndex & {
-  edition?: { name: string; base: string; editor: string; created_at: string };
-};
 
 /** 原本の版の名前。Tyggja などの取り込み元の道具が作る */
 export const ORIGINAL_EDITION = "original";
