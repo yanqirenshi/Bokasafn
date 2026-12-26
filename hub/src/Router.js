@@ -74,7 +74,7 @@ export default function Router () {
           <Route path='/auth'                      element={<page.Auth/>} />
           {/* == Docs ================================================================ */}
           <Route path='/bpmn'                      element={<page_docs.BPMN/>} />
-          <Route path='/classes'                   element={<page_docs.Classes/>} />
+          <Route path='/class-diagram'             element={<page_docs.Classes/>} />
           <Route path='/customer-journey-map'      element={<page_docs.CustomerJourneyMap/>} />
           <Route path='/er'                        element={<page_docs.ER/>} />
           <Route path='/procedures'                element={<page_docs.Procedures/>} />
