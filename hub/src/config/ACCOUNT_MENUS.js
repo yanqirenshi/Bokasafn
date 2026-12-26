@@ -28,12 +28,11 @@ const UX = [
 ];
 
 const UI = [
-    { code: 'docs.ui-design',                 url: '/ui-design',                 label: 'UI Design', icon: ICONS.uiDesign },
     { code: 'docs.screen-transition-diagram', url: '/screen-transition-diagram', label: '画面遷移図', icon: ICONS.screenTransitionDiagram },
 ];
 
 const APP = [
-    { code: 'docs.classes',    url: '/classes',    label: 'Class図',   icon: ICONS.classes },
+    { code: 'docs.classes',    url: '/class-diagram',    label: 'Class図',   icon: ICONS.classes },
     { code: 'docs.procedures', url: '/procedures', label: '機能一覧', icon: ICONS.procedures },
 ];
 
@@ -50,7 +49,6 @@ const Etc = [
     { code: 'wbs',             url: '/wbs',             label: 'WBS',             icon: ICONS.wbs },
     { code: 'account',         url: '/account',         label: 'アカウント',       icon: ICONS.account },
     { code: 'auth',            url: '/auth',            label: '認証',             icon: ICONS.auth },
-    { code: 'next.js',         url: '/next.js',         label: 'Next.js',         icon: ICONS.nextJs },
 ];
 
 const ACCOUNT_MENU_ITEMS = [
@@ -106,7 +104,6 @@ export const ACCOUNT_MENU_PAGES = [
             { code: 'docs.systemic-design',           active: true },
             { code: 'docs.bpmn',                      active: true },
             // ui
-            { code: 'docs.ui-design',                 active: true },
             { code: 'docs.screen-transition-diagram', active: true },
             // Application
             { code: 'docs.classes',                   active: true },
@@ -126,7 +123,6 @@ export const ACCOUNT_MENU_PAGES = [
             { code: 'wbs',                            active: true },
             { code: 'account',                        active: true },
             { code: 'auth',                           active: true },
-            { code: 'next.js',                        active: true },
         ],
     },
 ];
